@@ -201,6 +201,16 @@ function App() {
   const [viewRequest, setViewRequest] = useState(0);
   const [detailsCollapsed, setDetailsCollapsed] = useState(false);
   const [intro, setIntro] = useState(true);
+  const [opening, setOpening] = useState(false);
+  const [sceneRequested, setSceneRequested] = useState(false);
+  const enterApp = () => {
+    if (opening) return;
+    setOpening(true);
+    window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
+      setIntro(false);
+      setSceneRequested(true);
+    }));
+  };
   const [lessonId, setLessonId] = useState(null);
   const [journeyStep, setJourneyStep] = useState(-1);
   const [moonAngle, setMoonAngle] = useState(0);
@@ -645,7 +655,7 @@ function App() {
               <button className={'label-toggle ' + (showLabels ? 'on' : '')} aria-pressed={showLabels} onClick={() => setShowLabels(value => !value)}><i/><span>{t.labels}</span></button>
             </div>
           </div>}
-          {mode !== 'stars' && mode !== 'deep-sky' && !globeBodyId && <Suspense fallback={<div className="scene-loading"><span>✦</span><strong>Préparation de la scène 3D…</strong></div>}>
+          {sceneRequested && mode !== 'stars' && mode !== 'deep-sky' && !globeBodyId && <Suspense fallback={<div className="scene-loading" role="status"><span className="loading-spinner"/><strong>{locale === 'fr' ? 'Préparation de la scène 3D…' : 'N ap prepare sèn 3D a…'}</strong></div>}>
             <SolarScene selectedId={selectedId} visibleDwarfPlanets={visibleDwarfPlanets} onSelect={id => { setSelectedId(id); setDetailsCollapsed(false); setFocusRequest(value => value + 1); setLessonId(null); }} timeScale={timeScale} isPaused={isPaused || Boolean(globeBodyId)} focusRequest={focusRequest} viewId={viewId} viewRequest={viewRequest} showLabels={showLabels} followPlanet={followPlanet} locale={locale}/>
           </Suspense>}
           {mode !== 'deep-sky' && <div className="camera-view-picker" role="group" aria-label={t.cameraViews}>
@@ -688,8 +698,8 @@ function App() {
       {intro && <div className="intro-screen" role="dialog" aria-modal="true" aria-label={t.intro}>
         <div className="intro-orbit intro-orbit-one"/><div className="intro-orbit intro-orbit-two"/>
         <span className="intro-sun">✦</span><span className="intro-dot intro-dot-one"/><span className="intro-dot intro-dot-two"/>
-        <div className="intro-copy"><span className="eyebrow">FUTUR HAITI · SCIENCES</span><h2>{t.intro}</h2><p>{t.introBy}</p><button onClick={() => setIntro(false)}>{t.enter} <b>→</b></button></div>
-        <button className="skip-intro" onClick={() => setIntro(false)}>{t.skip}</button>
+        <div className="intro-copy"><span className="eyebrow">FUTUR HAITI · SCIENCES</span><h2>{t.intro}</h2><p>{t.introBy}</p>{opening ? <div className="intro-loading" role="status"><span className="loading-spinner"/>{locale === 'fr' ? 'Préparation de votre voyage…' : 'N ap prepare vwayaj ou a…'}</div> : <button onClick={enterApp}>{t.enter} <b>→</b></button>}</div>
+        {!opening && <button className="skip-intro" onClick={enterApp}>{t.skip}</button>}
       </div>}
       {aboutOpen && <div className="modal-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) setAboutOpen(false); }}><section className="about-modal" role="dialog" aria-modal="true" aria-labelledby="about-title">
         <button className="detail-close" onClick={() => setAboutOpen(false)}>×</button><span className="about-star">✦</span><span className="eyebrow">FUTUR HAITI</span><h2 id="about-title">{t.aboutTitle}</h2><p>{t.aboutText}</p><small>{t.aboutFact}</small><button className="modal-close-button" onClick={() => setAboutOpen(false)}>{t.close}</button>

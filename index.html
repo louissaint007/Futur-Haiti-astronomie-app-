@@ -7,9 +7,10 @@
     <meta name="description" content="Explorez le système solaire en 3D avec Futur Haiti." />
     <link rel="icon" href="data:," />
     <title>Exploration du système solaire — Futur Haiti</title>
+    <style>.startup-wait{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;background:#070d1b;color:#f2d99b;font:14px sans-serif}.startup-wait i{width:28px;height:28px;border:2px solid #e3c57f44;border-top-color:#e3c57f;border-radius:50%;animation:startup-spin .8s linear infinite}@keyframes startup-spin{to{transform:rotate(360deg)}}</style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><div class="startup-wait" role="status"><i></i><span>Chargement de l’application…</span></div></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
