@@ -204,6 +204,17 @@ button:focus-visible, select:focus-visible { outline: 2px solid #9bdce9; outline
 .stellar-stage-help { right:20px; bottom:23px; color:#8d9bb5; font-size:8px; text-align:right; }
 .stellar-mode>.scene-topline,.stellar-mode>.camera-view-picker,.stellar-mode>.scene-instructions,.stellar-mode>.scene-bottom,.stellar-mode>.scale-legend,.stellar-mode>.planet-detail,.stellar-mode>.welcome-chip,.stellar-mode>.lesson-live-chip { display:none!important; }
 .solar-scene { position: absolute; inset: 0; }
+.solar-recovery { position:absolute; z-index:20; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:22px; padding:68px 22px 135px; overflow:auto; background:radial-gradient(ellipse at 50% 48%,#182340,#050b18 74%); color:#edf2ff; text-align:center; }
+.solar-fallback-heading { max-width:430px; display:grid; gap:8px; }
+.solar-fallback-heading strong { font-size:16px; }.solar-fallback-heading span { color:#aebbd1; font-size:12px; line-height:1.5; }
+.solar-fallback-bodies { display:grid; grid-template-columns:repeat(5,minmax(45px,1fr)); gap:16px 8px; width:min(100%,500px); }
+.solar-fallback-bodies button { display:flex; min-width:0; flex-direction:column; align-items:center; justify-content:center; gap:8px; padding:8px 2px; background:transparent; border:1px solid transparent; border-radius:10px; color:#dce6f8; font:inherit; cursor:pointer; }
+.solar-fallback-bodies button[aria-pressed=true] { border-color:#e0c87b; background:#ffffff0c; }
+.solar-fallback-bodies button span { font-size:10px; }
+.solar-fallback-fact { max-width:470px; margin:0; color:#bdcbe0; font-size:12px; line-height:1.5; }.solar-fallback-fact strong { color:#f1dca5; }
+.fallback-orb { position:relative; display:block; width:32px; height:32px; border-radius:50%; background:radial-gradient(circle at 30% 25%,#ffffffd9,var(--body-color) 40%,#101524 110%); box-shadow:inset -5px -5px 8px #02040b70,0 0 10px #ffffff28; }
+.fallback-sun { width:40px; height:40px; background:radial-gradient(circle at 35% 30%,#fffbd0,#ffc643 45%,#e86c24 100%); box-shadow:0 0 22px #ffad4490; }.fallback-jupiter,.fallback-saturn { width:38px; height:38px; }.fallback-saturn:after { content:''; position:absolute; left:-8px; right:-8px; top:15px; height:7px; border:3px solid #d8c49a; border-radius:50%; transform:rotate(-18deg); }
+.solar-retry { border:1px solid #d6ba74; border-radius:8px; padding:10px 16px; background:#222d40; color:#ffe1a1; font:inherit; font-size:12px; cursor:pointer; }
 .solar-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; outline: 0; }
 .solar-label-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .planet-label { padding: 4px 7px; border: 1px solid #aabbda20; border-radius: 5px; background: #07101cc9; color: #b9c7e2; pointer-events: auto; font: 700 7px Manrope,sans-serif; letter-spacing: 1.1px; text-shadow: 0 0 8px #060a16; cursor: pointer; white-space: nowrap; transition: .2s; }

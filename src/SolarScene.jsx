@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DObject, CSS2DRenderer } from 'three/addons/renderers/CSS2DRenderer.js';
@@ -16,7 +16,7 @@ function random(seed) {
   };
 }
 
-function makePlanetTexture(body) {
+function makePlanetTexture(body, mobile) {
   const canvas = document.createElement('canvas');
   canvas.width = 1024;
   canvas.height = 512;
@@ -80,7 +80,7 @@ function makePlanetTexture(body) {
     gradient.addColorStop(1, body.color);
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, 1024, 512);
-    for (let i = 0; i < 1800; i++) {
+    for (let i = 0; i < (mobile ? 250 : 1800); i++) {
       const x = rand() * 1024;
       const y = rand() * 512;
       const r = body.texture === 'mars' ? 1 + rand() * 5 : 1 + rand() * 3;
@@ -100,7 +100,7 @@ function makePlanetTexture(body) {
   if (body.texture === 'earth') {
     ctx.save();
     ctx.lineCap = 'round';
-    for (let i = 0; i < 1500; i++) {
+    for (let i = 0; i < (mobile ? 150 : 1500); i++) {
       const x = rand() * canvas.width;
       const y = rand() * canvas.height;
       const length = 5 + rand() * 40;
@@ -115,7 +115,7 @@ function makePlanetTexture(body) {
   } else if (['jupiter', 'saturn', 'uranus', 'neptune', 'venus'].includes(body.texture)) {
     ctx.save();
     ctx.lineCap = 'round';
-    for (let i = 0; i < 14000; i++) {
+    for (let i = 0; i < (mobile ? 500 : 14000); i++) {
       const x = rand() * canvas.width;
       const y = rand() * canvas.height;
       const length = 4 + rand() * (body.texture === 'jupiter' ? 66 : 44);
@@ -135,7 +135,7 @@ function makePlanetTexture(body) {
     ctx.restore();
   } else {
     ctx.save();
-    for (let i = 0; i < 900; i++) {
+    for (let i = 0; i < (mobile ? 100 : 900); i++) {
       const x = rand() * canvas.width;
       const y = rand() * canvas.height;
       const radius = 1.5 + rand() * (body.texture === 'mars' ? 8 : 6);
@@ -152,7 +152,14 @@ function makePlanetTexture(body) {
     ctx.restore();
   }
 
-  const texture = new THREE.CanvasTexture(canvas);
+  let textureCanvas = canvas;
+  if (mobile) {
+    textureCanvas = document.createElement('canvas');
+    textureCanvas.width = 512;
+    textureCanvas.height = 256;
+    textureCanvas.getContext('2d').drawImage(canvas, 0, 0, 512, 256);
+  }
+  const texture = new THREE.CanvasTexture(textureCanvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 4;
   return texture;
@@ -217,7 +224,7 @@ function makeGlowTexture() {
   return new THREE.CanvasTexture(canvas);
 }
 
-function createSun(scene) {
+function createSun(scene, mobile) {
   const sunMaterial = new THREE.MeshBasicMaterial({ color: '#fff4dc', toneMapped: false });
   const sun = new THREE.Mesh(
     new THREE.SphereGeometry(1.62, 72, 72),
@@ -226,7 +233,7 @@ function createSun(scene) {
   sun.userData.bodyId = 'sun';
   scene.add(sun);
   // Texture illustrative générée pour la scène; l'image SDO de la galerie reste la référence NASA réelle.
-  new THREE.TextureLoader().load('/nasa/sun-photosphere-texture.webp', texture => {
+  new THREE.TextureLoader().load(mobile ? '/nasa/sun-photosphere-texture-mobile.webp' : '/nasa/sun-photosphere-texture.webp', texture => {
     texture.colorSpace = THREE.SRGBColorSpace;
     texture.anisotropy = 4;
     texture.wrapS = THREE.RepeatWrapping;
@@ -241,7 +248,7 @@ function createSun(scene) {
     new THREE.SphereGeometry(2.02, 32, 32),
     new THREE.ShaderMaterial({
       vertexShader: 'varying vec3 vNormal; void main(){ vNormal=normalize(normalMatrix*normal); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
-      fragmentShader: 'varying vec3 vNormal; void main(){ float rim=pow(0.72-dot(vNormal,vec3(0.0,0.0,1.0)),2.2); gl_FragColor=vec4(1.0,0.39,0.09,rim*0.46); }',
+      fragmentShader: 'varying vec3 vNormal; void main(){ float rim=pow(max(0.0,0.72-dot(vNormal,vec3(0.0,0.0,1.0))),2.2); gl_FragColor=vec4(1.0,0.39,0.09,rim*0.46); }',
       blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, side: THREE.BackSide,
     }),
   ));
@@ -267,7 +274,7 @@ function createOrbit(scene, radius) {
   })));
 }
 
-function makePlanet(body, scene, onSelect) {
+function makePlanet(body, scene, onSelect, mobile) {
   const pivot = new THREE.Group();
   pivot.rotation.y = body.phase;
   scene.add(pivot);
@@ -277,7 +284,7 @@ function makePlanet(body, scene, onSelect) {
   group.userData.bodyId = body.id;
   pivot.add(group);
   const planetMaterial = new THREE.MeshStandardMaterial({
-    map: body.id === 'moon' ? null : makePlanetTexture(body), roughness: body.id === 'earth' ? 0.82 : 0.73,
+    map: body.id === 'moon' ? null : makePlanetTexture(body, mobile), roughness: body.id === 'earth' ? 0.82 : 0.73,
     metalness: 0.02, emissive: new THREE.Color(body.color),
     emissiveIntensity: body.id === 'earth' ? 0.055 : 0.018,
   });
@@ -313,7 +320,7 @@ function makePlanet(body, scene, onSelect) {
     });
   }
   if (body.id === 'earth') {
-    new THREE.TextureLoader().load('/nasa/earth-surface-texture.webp', texture => {
+    new THREE.TextureLoader().load(mobile ? '/nasa/earth-surface-texture-mobile.webp' : '/nasa/earth-surface-texture.webp', texture => {
       texture.colorSpace = THREE.SRGBColorSpace;
       texture.anisotropy = 8;
       texture.wrapS = THREE.RepeatWrapping;
@@ -395,12 +402,20 @@ function makePlanet(body, scene, onSelect) {
 
 export default function SolarScene({ selectedId, onSelect, visibleDwarfPlanets = dwarfPlanets, timeScale, isPaused, focusRequest, viewId = 'orbit', viewRequest = 0, showLabels = true, followPlanet = true, locale = 'fr' }) {
   const mountRef = useRef(null);
+  const [renderError, setRenderError] = useState(false);
+  const [retry, setRetry] = useState(0);
   const stateRef = useRef({ selectedId, onSelect, timeScale, isPaused, focusRequest, viewId, viewRequest, showLabels, followPlanet, locale });
   stateRef.current = { selectedId, onSelect, timeScale, isPaused, focusRequest, viewId, viewRequest, showLabels, followPlanet, locale };
 
   useEffect(() => {
     const mount = mountRef.current;
     if (!mount) return undefined;
+    try {
+      if (sessionStorage.getItem('solar-webgl-failed') === '1') {
+        setRenderError(true);
+        return undefined;
+      }
+    } catch { /* Storage may be unavailable in private browsing. */ }
     let renderer;
     const mobile = window.matchMedia?.('(max-width: 760px)').matches || navigator.maxTouchPoints > 1;
     for (const options of [
@@ -410,9 +425,20 @@ export default function SolarScene({ selectedId, onSelect, visibleDwarfPlanets =
       try { renderer = new THREE.WebGLRenderer(options); break; } catch { /* Try a less demanding context. */ }
     }
     if (!renderer) {
-      mount.innerHTML = '<div class="webgl-error"><strong>La scène 3D ne peut pas démarrer.</strong><span>Mettez à jour votre navigateur, puis rechargez la page. Si le problème persiste, essayez un autre navigateur et vérifiez que l’accélération graphique est activée.</span></div>';
-      return () => { mount.innerHTML = ''; };
+      try { sessionStorage.setItem('solar-webgl-failed', '1'); } catch { /* Optional. */ }
+      setRenderError(true);
+      return undefined;
     }
+    let animationId = 0;
+    let contextLost = false;
+    const onContextLost = event => {
+      event.preventDefault();
+      contextLost = true;
+      cancelAnimationFrame(animationId);
+      try { sessionStorage.setItem('solar-webgl-failed', '1'); } catch { /* Optional. */ }
+      setRenderError(true);
+    };
+    renderer.domElement.addEventListener('webglcontextlost', onContextLost);
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color('#030712');
@@ -427,7 +453,7 @@ export default function SolarScene({ selectedId, onSelect, visibleDwarfPlanets =
     controls.maxPolarAngle = Math.PI * 0.49;
     controls.target.set(0, 0, 0);
     controls.update();
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1 : 1.45));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 0.75 : 1.45));
     renderer.setSize(mount.clientWidth, mount.clientHeight);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -447,9 +473,9 @@ export default function SolarScene({ selectedId, onSelect, visibleDwarfPlanets =
     createAsteroidBelt(scene);
     const allBodies = [...celestialBodies, ...visibleDwarfPlanets];
     allBodies.forEach(body => createOrbit(scene, body.orbit));
-    const sun = createSun(scene);
+    const sun = createSun(scene, mobile);
     const callback = { current: stateRef.current.onSelect };
-    const bodies = allBodies.map(body => makePlanet(body, scene, id => callback.current(id)));
+    const bodies = allBodies.map(body => makePlanet(body, scene, id => callback.current(id), mobile));
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     let pointerStart = null;
@@ -476,7 +502,6 @@ export default function SolarScene({ selectedId, onSelect, visibleDwarfPlanets =
     resize.observe(mount);
 
     let previousTime = 0;
-    let animationId = 0;
     let lastFocus = 0;
     let lastViewRequest = 0;
     let tween = null;
@@ -506,6 +531,7 @@ export default function SolarScene({ selectedId, onSelect, visibleDwarfPlanets =
       return target.clone().addScaledVector(viewDirections[activeView] || viewDirections.orbit, distance);
     };
     const frame = now => {
+      if (contextLost) return;
       animationId = requestAnimationFrame(frame);
       const delta = Math.min((now - previousTime) / 1000 || 0, 0.05);
       previousTime = now;
@@ -581,6 +607,7 @@ export default function SolarScene({ selectedId, onSelect, visibleDwarfPlanets =
     return () => {
       cancelAnimationFrame(animationId);
       resize.disconnect();
+      renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
       renderer.domElement.removeEventListener('pointerdown', onDown);
       renderer.domElement.removeEventListener('pointerup', onUp);
       controls.dispose();
@@ -597,7 +624,17 @@ export default function SolarScene({ selectedId, onSelect, visibleDwarfPlanets =
       renderer.domElement.remove();
       labelRenderer.domElement.remove();
     };
-  }, [visibleDwarfPlanets.map(body => body.id).join('|')]);
+  }, [visibleDwarfPlanets.map(body => body.id).join('|'), retry]);
 
-  return <div className="solar-scene" ref={mountRef} />;
+  const fallbackBody = [...celestialBodies, ...visibleDwarfPlanets].find(body => body.id === selectedId);
+  return <><div className="solar-scene" ref={mountRef} />{renderError && <div className="solar-recovery" role="status">
+    <div className="solar-fallback-heading"><strong>{locale === 'fr' ? 'Vue simplifiée du système solaire' : 'Yon vizyon senplifye sistèm solè a'}</strong><span>{locale === 'fr' ? 'La 3D est indisponible sur ce navigateur. Choisissez un astre pour en savoir plus.' : '3D a pa disponib sou navigatè sa a. Chwazi yon ast pou aprann plis.'}</span></div>
+    <div className="solar-fallback-bodies">
+      <button type="button" onClick={() => onSelect('sun')}><i className="fallback-orb fallback-sun"/><span>{locale === 'fr' ? 'Soleil' : 'Solèy'}</span></button>
+      {[...celestialBodies, ...visibleDwarfPlanets].map(body => <button type="button" key={body.id} onClick={() => onSelect(body.id)} aria-pressed={selectedId === body.id}><i className={'fallback-orb fallback-' + body.id} style={{'--body-color':body.color}}/><span>{body.name[locale]}</span></button>)}
+    </div>
+    {fallbackBody && <p className="solar-fallback-fact"><strong>{fallbackBody.name[locale]}{fallbackBody.type?.[locale] ? ' · ' + fallbackBody.type[locale] : ''}</strong><br/>{fallbackBody.fact?.[locale]}</p>}
+    {selectedId === 'sun' && <p className="solar-fallback-fact"><strong>{locale === 'fr' ? 'Soleil' : 'Solèy'}</strong><br/>{locale === 'fr' ? 'Le Soleil est l’étoile au centre de notre système solaire.' : 'Solèy la se etwal ki nan sant sistèm solè nou an.'}</p>}
+    <button className="solar-retry" type="button" onClick={() => { try { sessionStorage.removeItem('solar-webgl-failed'); } catch { /* Optional. */ } setRenderError(false); setRetry(value => value + 1); }}>{locale === 'fr' ? 'Réessayer la vue 3D' : 'Eseye 3D a ankò'}</button>
+  </div>}</>;
 }
