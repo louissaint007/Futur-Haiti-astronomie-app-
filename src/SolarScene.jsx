@@ -226,7 +226,7 @@ function createSun(scene) {
   sun.userData.bodyId = 'sun';
   scene.add(sun);
   // Texture illustrative générée pour la scène; l'image SDO de la galerie reste la référence NASA réelle.
-  new THREE.TextureLoader().load('/nasa/sun-photosphere-texture.png', texture => {
+  new THREE.TextureLoader().load('/nasa/sun-photosphere-texture.webp', texture => {
     texture.colorSpace = THREE.SRGBColorSpace;
     texture.anisotropy = 4;
     texture.wrapS = THREE.RepeatWrapping;
@@ -313,7 +313,7 @@ function makePlanet(body, scene, onSelect) {
     });
   }
   if (body.id === 'earth') {
-    new THREE.TextureLoader().load('/nasa/earth-surface-texture.png', texture => {
+    new THREE.TextureLoader().load('/nasa/earth-surface-texture.webp', texture => {
       texture.colorSpace = THREE.SRGBColorSpace;
       texture.anisotropy = 8;
       texture.wrapS = THREE.RepeatWrapping;
@@ -402,11 +402,16 @@ export default function SolarScene({ selectedId, onSelect, visibleDwarfPlanets =
     const mount = mountRef.current;
     if (!mount) return undefined;
     let renderer;
-    try {
-      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
-    } catch {
-      mount.innerHTML = '<div class="webgl-error"><strong>La scène 3D ne peut pas démarrer sur ce navigateur.</strong><span>Activez l’accélération graphique dans Chrome ou Edge, puis rechargez la page.</span></div>';
-      return undefined;
+    const mobile = window.matchMedia?.('(max-width: 760px)').matches || navigator.maxTouchPoints > 1;
+    for (const options of [
+      { antialias: !mobile, alpha: false, powerPreference: 'default' },
+      { antialias: false, alpha: false, depth: true, stencil: false, powerPreference: 'low-power' },
+    ]) {
+      try { renderer = new THREE.WebGLRenderer(options); break; } catch { /* Try a less demanding context. */ }
+    }
+    if (!renderer) {
+      mount.innerHTML = '<div class="webgl-error"><strong>La scène 3D ne peut pas démarrer.</strong><span>Mettez à jour votre navigateur, puis rechargez la page. Si le problème persiste, essayez un autre navigateur et vérifiez que l’accélération graphique est activée.</span></div>';
+      return () => { mount.innerHTML = ''; };
     }
 
     const scene = new THREE.Scene();
@@ -422,7 +427,7 @@ export default function SolarScene({ selectedId, onSelect, visibleDwarfPlanets =
     controls.maxPolarAngle = Math.PI * 0.49;
     controls.target.set(0, 0, 0);
     controls.update();
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.45));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, mobile ? 1 : 1.45));
     renderer.setSize(mount.clientWidth, mount.clientHeight);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;

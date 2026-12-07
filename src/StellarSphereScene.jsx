@@ -299,7 +299,7 @@ export default function StellarSphereScene({ starType, locale = 'fr', jetArrowRe
     window.addEventListener('resize', resize);
 
     const loader = new THREE.TextureLoader();
-    loader.load('/nasa/sun-photosphere-texture.png', texture => {
+    loader.load('/nasa/sun-photosphere-texture.webp', texture => {
       if (disposed) {
         texture.dispose();
         return;

@@ -519,7 +519,7 @@ export default function DeepSkySimulation({ scenario, locale = 'fr' }) {
     scene.add(glow);
     const halo = new THREE.Mesh(new THREE.SphereGeometry(1.55, quality.sphereSegments, Math.max(20, Math.round(quality.sphereSegments * 2 / 3))), makeGlowMaterial(config.color, 0.05));
     scene.add(halo);
-    const texture = new THREE.TextureLoader().load('/nasa/sun-photosphere-texture.png', loaded => {
+    const texture = new THREE.TextureLoader().load('/nasa/sun-photosphere-texture.webp', loaded => {
       if (disposed) {
         loaded.dispose();
         return;

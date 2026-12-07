@@ -10,7 +10,7 @@ import { deepSkyCategories, deepSkyObjects, deepSkyTakeaways } from './data/deep
 import { deepSkyLessons, deepSkyLessonLabels } from './data/deepSkyLessons.js';
 import { curriculumSources, learningLevels, simpleDeepSkyDescriptions } from './data/learningLevels.js';
 import StellarSphereScene from './StellarSphereScene.jsx';
-import DeepSkySimulation from './DeepSkySimulation.jsx';
+const DeepSkySimulation = lazy(() => import('./DeepSkySimulation.jsx'));
 
 const SolarScene = lazy(() => import('./SolarScene.jsx'));
 const StarSystemScene = lazy(() => import('./StarSystemScene.jsx'));
@@ -629,8 +629,8 @@ function App() {
                 <header><span className="eyebrow">{locale === 'fr' ? 'POUR ALLER PLUS LOIN' : 'POU APRANN PLIS'}</span><h3>{locale === 'fr' ? 'Comprendre cet objet pas à pas' : 'Konprann objè sa a etap pa etap'}</h3><p>{locale === 'fr' ? 'Une définition, un exemple observé et une comparaison pour interpréter ce que tu regardes.' : 'Yon eksplikasyon, yon egzanp yo obsève ak yon konparezon pou konprann sa w ap gade a.'}</p></header>
                 <div className="deep-sky-learning-grid">{Object.entries(deepSkyLessonLabels).map(([key, labels]) => <article className={'deep-sky-learning-card ' + key} key={key}><strong>{labels[locale]}</strong><p>{selectedDeepSkyLesson[key][locale]}</p></article>)}</div>
               </section>
-              {deepSkyCategory.id === 'nebulae' && <DeepSkySimulation scenario="formation" locale={locale}/>}
-              {deepSkyCategory.id === 'explosions' && <DeepSkySimulation scenario="supernova" locale={locale}/>}
+              {deepSkyCategory.id === 'nebulae' && <Suspense fallback={<div className="scene-loading">{t.deepSkyLoading}</div>}><DeepSkySimulation scenario="formation" locale={locale}/></Suspense>}
+              {deepSkyCategory.id === 'explosions' && <Suspense fallback={<div className="scene-loading">{t.deepSkyLoading}</div>}><DeepSkySimulation scenario="supernova" locale={locale}/></Suspense>}
               <section className="deep-sky-gallery" aria-label={t.deepSkyPhotoLabel}>
                 <div className="deep-sky-gallery-heading"><div><span className="eyebrow">{t.deepSkyPhotoLabel}</span><p>{deepSkyCategory.label[locale]} · {deepSkyCategoryItems.length} {t.deepSkyCount}</p></div><span>{String(deepSkyCategoryItems.length).padStart(2,'0')}</span></div>
                 <div className="deep-sky-gallery-grid">{deepSkyCategoryItems.map(item => <button key={item.id} className={item.id === selectedDeepSky.id ? 'active' : ''} aria-pressed={item.id === selectedDeepSky.id} onClick={() => setSelectedDeepSkyId(item.id)}><img src={item.image} alt="" loading="lazy"/><span><strong>{item.name[locale]}</strong><small>{item.kind[locale]}</small></span></button>)}</div>

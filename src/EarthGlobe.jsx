@@ -103,7 +103,7 @@ export default function EarthGlobe({ bodyId = 'earth', copy, onClose, locale = '
     }, undefined, () => {
       mount.innerHTML = '<div class="webgl-error"><strong>La texture lunaire n’a pas pu être chargée.</strong><span>Vérifiez la connexion locale, puis rechargez la page.</span></div>';
     });
-    else new THREE.TextureLoader().load('/nasa/earth-surface-texture.png', texture => {
+    else new THREE.TextureLoader().load('/nasa/earth-surface-texture.webp', texture => {
       texture.colorSpace = THREE.SRGBColorSpace;
       texture.anisotropy = 8;
       texture.wrapS = THREE.RepeatWrapping;
